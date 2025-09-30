@@ -1,5 +1,6 @@
 package com.example.reportemaltrato.ui
 
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -21,6 +22,7 @@ import androidx.compose.material.Text
 import androidx.compose.material.TopAppBar
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.AccessTime
+import androidx.compose.material.icons.filled.Image
 import androidx.compose.material.icons.filled.Person
 import androidx.compose.material.icons.filled.Place
 import androidx.compose.material.icons.filled.Refresh
@@ -31,6 +33,7 @@ import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.compose.viewModel
@@ -157,6 +160,25 @@ private fun ReportItemCard(report: Report, dateFormatter: SimpleDateFormat) {
                     Icon(Icons.Default.Person, contentDescription = null, tint = MaterialTheme.colors.primary)
                     Spacer(Modifier.width(4.dp))
                     Text(text = report.nickname ?: "", style = MaterialTheme.typography.caption)
+                }
+            }
+            // Nueva sección para mostrar enlace de evidencia si existe
+            if (!report.imageUrl.isNullOrBlank()) {
+                Spacer(Modifier.height(4.dp))
+                val uriHandler = LocalUriHandler.current
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Icon(Icons.Default.Image, contentDescription = null, tint = MaterialTheme.colors.primary)
+                    Spacer(Modifier.width(4.dp))
+                    val display = try { // acortar si es muy largo
+                        val url = report.imageUrl!!
+                        if (url.length > 40) url.take(37) + "..." else url
+                    } catch (e: Exception) { "Evidencia" }
+                    Text(
+                        text = display.ifBlank { "Evidencia" },
+                        color = MaterialTheme.colors.primary,
+                        style = MaterialTheme.typography.caption.copy(fontWeight = FontWeight.SemiBold),
+                        modifier = Modifier.clickable { runCatching { uriHandler.openUri(report.imageUrl!!) } }
+                    )
                 }
             }
         }
